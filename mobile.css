@@ -826,3 +826,149 @@ dialog .modal,#entryDialog .modal,#settingsDialog .modal,#recentRecordsDialog .m
 }
 /* Editing shows Excluir: the three footer buttons share one row. */
 #entryForm > .modal-foot:has(#deleteEntryFromForm:not([hidden])) > #saveEntry { flex:1 1 72px; }
+
+/* Compact layer (dez/2026): less chrome above the content, lighter controls.
+   Touch targets stay 48x48 in the element's own box (rule 4.1); what is drawn
+   can be smaller: icon or text inside transparent padding, no border. */
+
+/* Ghost actions: secondary commands drawn as text, still 48px boxes. */
+.top .auth-button,.home-upcoming .panel-head > .secondary,.entries-panel .entry-actions > .secondary,.entry-modal-foot .repeat-entry { border-color:transparent; background:transparent; color:var(--brand-dark); }
+.top .auth-button { color:var(--ink); }
+:is(.top .auth-button,.home-upcoming .panel-head > .secondary,.entries-panel .entry-actions > .secondary,.entry-modal-foot .repeat-entry):hover { background:var(--soft); }
+
+/* Despesa/Receita: a two-option switch instead of a select. The radios cover
+   each half, so the whole 48px half is the target. */
+.flow-toggle { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-width:0; margin:0; padding:2px; border:1px solid var(--control-line); border-radius:8px; background:var(--paper); }
+.flow-toggle legend { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.flow-toggle label { position:relative; display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:6px; font-weight:600; color:var(--muted); cursor:pointer; }
+.flow-toggle input { position:absolute; inset:0; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0; opacity:0; appearance:none; cursor:pointer; }
+.flow-toggle label:has(input:checked) { background:var(--ink); color:white; }
+.flow-toggle label:has(input[value="income"]:checked) { background:var(--brand); }
+.flow-toggle label:has(input:focus-visible) { outline:3px solid var(--brand); outline-offset:2px; }
+
+/* "Marcar como pago" as a switch; the label row keeps 48px. */
+#paidField .checkbox-label { flex-direction:row-reverse; justify-content:space-between; }
+#paid { position:relative; flex:0 0 44px; width:44px; height:26px; min-height:26px; margin:0; padding:0; border:1px solid var(--control-line); border-radius:13px; background:#dfe6e2; appearance:none; cursor:pointer; transition:background-color .15s; }
+#paid::before { position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:white; box-shadow:0 1px 2px #0003; content:""; transition:transform .15s; }
+#paid:checked { border-color:var(--brand); background:var(--brand); }
+#paid:checked::before { transform:translateX(18px); }
+#paid:disabled { opacity:.5; }
+
+/* Mensal: one row per month in a single ledger, with a balance chart on top. */
+.monthly-chart { padding:8px 12px 4px; }
+.monthly-chart svg { display:block; width:100%; max-width:480px; height:auto; margin-inline:auto; }
+.monthly-chart line { stroke:var(--control-line); stroke-width:1; }
+.monthly-chart rect { fill:var(--brand); }
+.monthly-chart rect[data-negative="true"] { fill:var(--danger); }
+.monthly-chart text { fill:var(--muted); font-size:11px; text-anchor:middle; }
+.monthly-cash-flow-list,.shell .monthly-cash-flow-list { display:block; margin:0 0 16px; border:1px solid var(--line); border-radius:8px; background:var(--paper); overflow:hidden; }
+.monthly-row-head,.monthly-row > button { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:2px 12px; }
+.monthly-row-head > *,.monthly-row :is(.monthly-income,.monthly-row-flow > span,.monthly-row-net > *) { white-space:nowrap; }
+.monthly-row-head { padding:6px 12px; background:var(--soft); color:var(--muted); font-size:14px; }
+.monthly-row-head > :last-child,.monthly-row-net { text-align:right; }
+.monthly-cash-flow-card.monthly-row,.shell .monthly-cash-flow-card.monthly-row { display:block; margin:0; padding:0; border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; }
+.monthly-row > button,.monthly-cash-flow-card.monthly-row > button { grid-row:auto; grid-column:auto; width:100%; min-height:56px; margin:0; padding:8px 12px; border:0; border-radius:0; background:transparent; color:var(--ink); text-align:left; font-weight:400; }
+.monthly-row > button:disabled { opacity:1; color:var(--muted); }
+.monthly-row > button:not(:disabled):hover { background:var(--soft); }
+.monthly-row > button:focus-visible { outline-offset:-3px; }
+.monthly-row :is(.monthly-row-name,.monthly-row-flow,.monthly-row-net) { display:grid; min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.monthly-row-name strong { font-weight:650; text-transform:capitalize; }
+.monthly-row small,.monthly-row-flow { font-size:14px; line-height:1.35; }
+.monthly-row small { color:var(--muted); }
+.monthly-row-net strong { font-size:16px; font-weight:700; }
+.monthly-row > button:disabled :is(strong,.monthly-income) { color:var(--muted); }
+@media (max-width:359px) {
+  .monthly-row-head { display:none; }
+  .monthly-row > button { grid-template-columns:minmax(0,1fr) auto; }
+  .monthly-row-name { grid-column:1 / -1; }
+  .monthly-row :is(.monthly-income,.monthly-row-flow > span,.monthly-row-net > *) { white-space:normal; }
+}
+
+/* Phone and tablet. The desktop rail (1000px+) keeps its own header. */
+@media (max-width:999px) {
+  /* One header row: mark, name over sync status, account actions. */
+  .shell > .top { grid-template-columns:auto minmax(0,1fr) auto; gap:0 10px; margin:0 0 8px; padding:0; border-bottom:0; }
+  .top .brand,.top .brand > div:last-child { display:contents; }
+  .top .mark { grid-column:1; grid-row:1 / span 2; }
+  .top .brand h1 { grid-column:2; grid-row:1; align-self:end; font-size:17px; line-height:1.2; }
+  .top #syncStatus { grid-column:2; grid-row:2; align-self:start; font-size:14px; line-height:1.3; }
+  .top #authArea { grid-column:3; grid-row:1 / span 2; gap:0; }
+}
+
+@media (max-width:599px) {
+  /* Title and "Novo" share one row; the descriptions only repeated the title. */
+  .view-heading { margin-bottom:4px; }
+  .view-heading p,#entryForm .modal-head p { display:none; }
+
+  .period-toolbar { margin-bottom:12px; }
+}
+/* Month: ‹ month › on one row from 375px. Narrower, the native month text
+   needs the full width, so the arrows stay on the row below. */
+@media (min-width:375px) and (max-width:599px) {
+  .period-toolbar .calendar-controls { display:grid; grid-template-columns:48px minmax(0,1fr) 48px; gap:4px; max-width:none; }
+  .period-toolbar .month-input-scroll { grid-row:1; grid-column:2; width:auto; min-width:0; flex:none; }
+  .period-toolbar #filterMonth { min-width:11em; text-align:center; }
+  .period-toolbar #previousMonth { grid-row:1; grid-column:1; }
+  .period-toolbar #nextMonth { grid-row:1; grid-column:3; }
+  .period-toolbar .current-month { grid-row:2; grid-column:1 / -1; width:100%; }
+  .period-toolbar .calendar-nav { border-color:transparent; background:transparent; font-size:28px; color:var(--ink); }
+}
+@media (max-width:599px) {
+
+  /* Home: the upcoming list header fits on one line. */
+  .home-upcoming { padding:12px 16px 4px; }
+  .home-upcoming .panel-head { flex-wrap:nowrap; align-items:center; }
+  .home-upcoming .panel-head h2 { flex:1 1 auto; font-size:18px; }
+  .home-upcoming .panel-head > .secondary { flex:0 0 auto; padding-inline:8px; }
+  .home-upcoming > p { margin:0 0 4px; font-size:14px; }
+  .upcoming-item { padding:8px 0; }
+  .upcoming-item:last-child { border-bottom:0; }
+
+  /* Registros: count and actions in one row; the view title names the list. */
+  .entries-panel .panel-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 8px; padding:4px 4px 4px 16px; }
+  .entries-panel .panel-head > div:first-child { grid-column:1; min-width:0; }
+  .entries-panel #panelTitle { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .entries-panel .entry-actions { flex:none; flex-wrap:nowrap; gap:0; margin:0; }
+  .entries-panel .entry-actions > button { flex:0 0 auto; padding-inline:10px; }
+  .entries-panel :is(#selectionActions,#dateFilterInfo) { grid-column:1 / -1; }
+  .entries-panel #selectionActions:empty { display:none; }
+  /* Entradas and Saídas side by side; Saldo on its own line, label left. */
+  .filter-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; }
+  .filter-totals > div { display:grid; gap:0; padding:4px 10px; }
+  .filter-totals > div:last-child { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:baseline; }
+  .filter-totals dd { margin:0; }
+  .entries-panel #count { white-space:nowrap; }
+  .dense-entry .entry-title { font-weight:600; }
+
+  /* Projeção: the lowest balance is a line of text unless it is negative. */
+  .projection-risk:not([data-negative="true"]) { margin:0 0 8px; padding:0; background:transparent; color:var(--muted); }
+
+  /* Mensal: year and status side by side, labelled by their aria-labels. */
+  .monthly-controls,.shell .monthly-controls { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; padding:0; border:0; background:transparent; }
+  .monthly-controls .field,.shell .monthly-controls .field { display:block; flex:1 1 7em; min-width:0; }
+  .monthly-controls .field:first-child,.shell .monthly-controls .field:first-child { flex:0 0 auto; }
+  .monthly-year-controls #monthlyYear { width:6em; min-width:6em; }
+  .monthly-controls .field > label { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .monthly-year-controls { display:grid; grid-template-columns:48px minmax(0,1fr) 48px; gap:4px; }
+  .monthly-year-controls > .secondary { border-color:transparent; background:transparent; font-size:28px; padding:0; }
+  #monthlySummaryStatus { margin:0 0 8px; color:var(--muted); font-size:14px; }
+
+  /* Lançamento: value and date side by side; the hint below Tipo is read, not shown. */
+  #entryForm > .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  #entryForm > .form-grid > :not(.entry-value-field,.entry-date-field) { grid-column:1 / -1; }
+  #entryForm > .form-grid > .entry-value-field { grid-column:1; }
+  #entryForm > .form-grid > .entry-date-field { grid-column:2; }
+  #entryForm .entry-date-field input { padding-inline:8px; }
+  #descriptionHelp { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+}
+@media (max-width:374px) {
+  /* Too narrow for two totals side by side: one line each, label left. */
+  .filter-totals { grid-template-columns:minmax(0,1fr); }
+  .filter-totals > div { display:flex; justify-content:space-between; align-items:baseline; }
+  .entries-panel .entry-actions > button { padding-inline:6px; }
+}
+@media (min-width:600px) {
+  /* Wide screens: three even columns instead of numbers pushed to the edge. */
+  .monthly-row-head,.monthly-row > button { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .monthly-row-flow,.monthly-row-head > :nth-child(2) { text-align:right; }
+}

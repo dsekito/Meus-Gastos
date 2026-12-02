@@ -330,7 +330,11 @@ A interface tem cinco destinos: Início, Registros, Projeção, Mensal e Ajustes
 navegação pelo histórico do navegador. O mês escolhido é compartilhado entre as
 áreas; **Voltar ao mês atual** só aparece quando outro mês está selecionado. O
 Início mostra apenas o resumo e as próximas movimentações; Projeção e Mensal ficam
-na barra de navegação. No formulário, repetição e detalhes ficam em uma seção opcional. Em compras
+na barra de navegação. No celular, o cabeçalho ocupa uma linha (nome, status da
+sincronização e conta) e cada área mostra só o título e o botão **Novo** antes do
+mês. No formulário, **Despesa** e **Receita** são um seletor de duas opções, valor
+e data ficam lado a lado, **Marcar como pago** é uma chave liga/desliga e
+repetição e detalhes ficam em uma seção opcional. Em compras
 parceladas, informe o **valor total da compra**: a prévia mostra a divisão e o
 ajuste dos centavos na última parcela, conforme a regra financeira existente.
 
@@ -340,7 +344,9 @@ totais anuais. O saldo é **entradas menos saídas**, sem incluir o saldo inicia
 conta. O filtro permite realizados, em aberto ou ambos. Parcelas e recorrências
 são somadas por ocorrência registrada, na respectiva data; não há estimativa de
 ocorrências ainda não geradas. Despesas negativas reduzem o total de saídas.
-**Ver lançamentos** abre os registros daquele mês com a mesma situação selecionada.
+Um gráfico de barras mostra o saldo de cada mês, e os meses aparecem como linhas
+de uma tabela (mês, entradas e saídas, saldo e acumulado). Tocar em um mês abre os
+registros daquele mês com a mesma situação selecionada.
 
 Na aba Projeção, o resumo mostra o **saldo no início** (fim do dia anterior ao
 mês), as **entradas** e **saídas** do mês inteiro, com o que ainda está a receber

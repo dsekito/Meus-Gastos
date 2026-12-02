@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Meus Gastos</title>
-    <link rel="stylesheet" href="./mobile.css?v=2026111317" />
+    <link rel="stylesheet" href="./mobile.css?v=2026120202" />
   </head>
   <body aria-busy="true">
     <section class="bootstrap-screen" id="bootstrapScreen" role="status" aria-live="polite">
@@ -225,7 +225,7 @@
           </div>
           <div class="field"><label for="monthlyStatus">Situação</label>
             <select id="monthlyStatus" aria-label="Filtrar consolidado por situação">
-              <option value="">Realizados + previstos</option>
+              <option value="">Todos</option>
               <option value="paid">Somente realizados</option>
               <option value="pending">Somente em aberto</option>
             </select>
@@ -237,6 +237,7 @@
           <p id="monthlyBasis">Agrupado pela data de cada lançamento. O saldo é a diferença entre entradas e saídas; não inclui o saldo inicial da conta.</p>
           <p class="monthly-scope-note">Parcelas e recorrências entram no mês de cada ocorrência já registrada. Ocorrências ainda não geradas não são estimadas. Despesas negativas reduzem o total de saídas.</p>
         </details>
+        <div id="monthlyCashFlowChart" class="panel monthly-chart" aria-hidden="true" hidden></div>
         <div id="monthlyCashFlowList" class="monthly-cash-flow-list"></div>
       </section>
       <section class="panel settings-home" data-app-panel="settings" aria-label="Ajustes do aplicativo" hidden>
@@ -296,9 +297,13 @@
           <button class="close" type="button" data-close aria-label="Fechar formulário">&times;</button>
         </div>
         <div class="form-grid">
-          <div class="field wide">
-            <label for="flowType">Movimentação</label>
-            <select id="flowType" required>
+          <div class="field wide flow-field">
+            <fieldset class="flow-toggle">
+              <legend>Movimentação</legend>
+              <label><input type="radio" name="flowTypeChoice" value="expense" checked /><span>Despesa</span></label>
+              <label><input type="radio" name="flowTypeChoice" value="income" /><span>Receita</span></label>
+            </fieldset>
+            <select id="flowType" required hidden tabindex="-1" aria-hidden="true">
               <option value="expense">Despesa</option>
               <option value="income">Receita</option>
             </select>
@@ -713,7 +718,7 @@
     <script src="./js/confirm-dialog.js?v=2026111301"></script>
     <script src="./js/app-update.js?v=2026111201"></script>
     <script src="./js/projection-view.js?v=2026111303"></script>
-    <script src="./js/monthly-view.js?v=2026111306"></script>
-    <script src="./js/app.js?v=2026120201"></script>
+    <script src="./js/monthly-view.js?v=2026120202"></script>
+    <script src="./js/app.js?v=2026120202"></script>
   </body>
 </html>

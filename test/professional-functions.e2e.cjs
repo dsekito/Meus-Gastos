@@ -38,7 +38,8 @@ const root = path.resolve(__dirname, '..');
     await check('projection wording makes pending-inclusive balance explicit without changing arithmetic', async () => {
       assert.match(await page.locator('.balance-card .label').innerText(), /saldo projetado hoje/i);
       assert.match(await page.locator('#currentBalanceTotal').innerText(), /800,00/);
-      assert.match(await page.locator('#balanceReferenceSummary').innerText(), /11\/11\/2026.*pendências/i);
+      // "hoje" is in the card title; the note says what is included and the base date.
+      assert.match(await page.locator('#balanceReferenceSummary').innerText(), /^Inclui pendências · base \d{2}\/\d{2}$/);
       assert.equal(await page.locator('#appViewTitle').innerText(), 'Visão geral');
     });
     await check('new installments do not offer an ignored paid checkbox', async () => {
