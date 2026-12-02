@@ -1612,6 +1612,11 @@ const profileDefaults = window.MGProfileDefaults;
         });
       }
 
+      // "05/12": the year is already shown by the month selector.
+      function shortDate(date) {
+        return new Date(`${date}T12:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+      }
+
       function formatMonth(date) {
         return new Date(date + "T12:00")
           .toLocaleDateString("pt-BR", {
@@ -1659,10 +1664,8 @@ const profileDefaults = window.MGProfileDefaults;
         const currentBalance = getProjectedBalance(todayISO(), entryNet);
         const monthEndBalance = getProjectedBalance(monthEnd, entryNet);
         const nextSevenDaysEnd = domain.addDays(todayISO(), 6);
-        const formatDate = (date) => new Date(`${date}T12:00`).toLocaleDateString("pt-BR");
-        const sevenDayRange = `${formatDate(todayISO())} a ${formatDate(nextSevenDaysEnd)}`;
-        document.querySelector("#monthEndDateLabel").textContent = `Até ${formatDate(monthEnd)} · inclui pendências`;
-        document.querySelector("#upcomingPeriodDescription").textContent = `Em aberto · ${sevenDayRange}`;
+        document.querySelector("#monthEndDateLabel").textContent = `Em ${shortDate(monthEnd)}`;
+        document.querySelector("#upcomingPeriodDescription").textContent = `Em aberto até ${shortDate(nextSevenDaysEnd)}`;
         const upcomingEntries = state.entries.filter((entry) =>
           !entry.excluded_from_series
           && !entry.paid
@@ -1683,7 +1686,7 @@ const profileDefaults = window.MGProfileDefaults;
         document.querySelector("#nextSevenDaysIncomeTotal").textContent = money(upcomingIncomeTotal);
         document.querySelector("#nextSevenDaysIncomeSummary").textContent = upcomingIncomeEntries.length
           ? `${upcomingIncomeEntries.length} entrada${upcomingIncomeEntries.length === 1 ? "" : "s"} a receber`
-          : "Nenhuma entrada a receber";
+          : "Nada a receber";
         const sevenDayMinimum = domain.minimumProjectedBalance(
           todayISO(),
           nextSevenDaysEnd,
@@ -1705,7 +1708,7 @@ const profileDefaults = window.MGProfileDefaults;
         nextSevenDaysTotal.textContent = money(upcomingTotal);
         nextSevenDaysSummary.textContent = upcomingEntries.length
           ? `${upcomingEntries.length} conta${upcomingEntries.length === 1 ? "" : "s"} em aberto`
-          : "Nenhuma conta em aberto";
+          : "Nada em aberto";
 
         if (monthEndBalance < 0) {
           financialGuidance.hidden = false;
@@ -1880,6 +1883,9 @@ const profileDefaults = window.MGProfileDefaults;
         document.querySelector("#monthlyAnnualSummary").innerHTML = monthlyView.annualMarkup(summary, { money });
         document.querySelector("#monthlySummaryStatus").textContent = monthlyView.statusText(summary);
         document.querySelector("#monthlyCashFlowList").innerHTML = monthlyView.monthsMarkup(summary, previousDecember, { money });
+        const chart = document.querySelector("#monthlyCashFlowChart");
+        chart.innerHTML = summary.totals.count ? monthlyView.chartMarkup(summary) : "";
+        chart.hidden = !summary.totals.count;
       }
 
       let projectionSeries = null;
@@ -1913,7 +1919,7 @@ const profileDefaults = window.MGProfileDefaults;
         risk.textContent = minimum.balance < 0
           ? `Atenção: o saldo fica negativo. Menor saldo do mês: ${money(minimum.balance)}, em ${formatDate(minimum.date)}. Confira as receitas e despesas antes dessa data.`
           : `Menor saldo do mês: ${money(minimum.balance)}, em ${formatDate(minimum.date)}.`;
-        monthlyMinimumLabel.textContent = `Em ${formatDate(minimum.date)}`;
+        monthlyMinimumLabel.textContent = `Em ${shortDate(minimum.date)}`;
         monthlyMinimumBalance.textContent = money(minimum.balance);
         document.querySelector("#monthlyMinimumCard").dataset.negative = String(minimum.balance < 0);
         document.querySelector("#monthlyMinimumWarning").hidden = minimum.balance >= 0;
@@ -2017,7 +2023,7 @@ const profileDefaults = window.MGProfileDefaults;
         const entryNet = buildDailyEntryNet();
         updateDecisionOverview(month, entryNet);
         const referenceDate = state.settings.balance_reference_date || todayISO();
-        balanceReferenceSummary.textContent = `${new Date(`${todayISO()}T12:00`).toLocaleDateString("pt-BR")} · inclui pendências. Base: ${new Date(`${referenceDate}T12:00`).toLocaleDateString("pt-BR")}`;
+        balanceReferenceSummary.textContent = `Inclui pendências · base ${shortDate(referenceDate)}`;
 
         const list = getFilteredEntries(listedEntries());
         // Only what is on screen can be selected: editing never reaches a
@@ -2132,6 +2138,7 @@ const profileDefaults = window.MGProfileDefaults;
         endDate.required = recurring && endMode.value === "on_date";
         occurrenceCount.required = recurring && endMode.value === "after_occurrences";
         paidLabel.textContent = flowType.value === "income" ? "Marcar como recebido" : "Marcar como pago";
+        syncFlowToggle();
         creditCards.updateEntryField();
         const newInstallments = recurrence.value === "installments" && !state.editingId;
         paidField.hidden = recurring || newInstallments;
@@ -2139,6 +2146,14 @@ const profileDefaults = window.MGProfileDefaults;
         updateEntryFormValidity();
         updateRecurrenceSummary();
         updateInstallmentPreview();
+      }
+
+      // The visible Despesa/Receita toggle mirrors the hidden #flowType select,
+      // which stays the single source of truth for the form logic.
+      function syncFlowToggle() {
+        document.querySelectorAll('input[name="flowTypeChoice"]').forEach((radio) => {
+          radio.checked = radio.value === flowType.value;
+        });
       }
 
       function updateInstallmentPreview() {
@@ -3638,6 +3653,12 @@ const profileDefaults = window.MGProfileDefaults;
           control.onchange = updateEntryFormVisibility;
           control.oninput = updateEntryFormVisibility;
         });
+      document.querySelectorAll('input[name="flowTypeChoice"]').forEach((radio) => {
+        radio.onchange = () => {
+          flowType.value = radio.value;
+          updateEntryFormVisibility();
+        };
+      });
       [dateInput, valueInput].forEach((control) => {
         control.onchange = updateEntryFormValidity;
         control.oninput = updateEntryFormValidity;

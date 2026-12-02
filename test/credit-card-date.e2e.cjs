@@ -138,7 +138,8 @@ async function openNewEntry(page) {
     assert.equal(await page.inputValue('#date'), '2026-12-10');
     assert.match(await page.textContent('#creditCardHelp'), /^Última forma de pagamento usada\. Data preenchida com o vencimento da fatura do Nubank: 10\/12\/2026/);
     // Receitas não usam cartão: o campo some e a data volta para hoje.
-    await page.selectOption('#flowType', 'income');
+    await page.locator('#entryForm .flow-toggle label', { hasText: 'Receita' }).click();
+    assert.equal(await page.inputValue('#flowType'), 'income', 'o seletor visível atualiza a movimentação');
     assert.equal(await page.isVisible('#creditCardField'), false);
     assert.equal(await page.inputValue('#date'), TODAY);
     await page.locator('#entryForm [data-close]').first().click();

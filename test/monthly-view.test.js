@@ -42,7 +42,11 @@ test("resumo do ano e meses descrevem situação, sinais e lançamentos de cada 
   assert.equal(view.statusText(monthlyCashFlow([], 2030)), "2030 · 0 lançamentos realizados e previstos. Nenhum lançamento neste ano com a situação selecionada.");
   const months = view.monthsMarkup(summary, null, { money });
   assert.equal((months.match(/data-cash-flow-month=/g) || []).length, 12);
-  assert.match(months, /data-cash-flow-month="2026-02"[\s\S]*?Sem lançamentos[\s\S]*?disabled>Ver lançamentos/);
+  // An empty month is a disabled row whose name still says why.
+  assert.match(months, /data-cash-flow-month="2026-02" data-empty="true">\s*<button [^>]*disabled>[\s\S]*?Sem lançamentos[\s\S]*?Ver lançamentos de fevereiro/);
+  const chart = view.chartMarkup(summary);
+  assert.equal((chart.match(/<rect /g) || []).length, 12, "one bar per month");
+  assert.doesNotMatch(chart, /NaN/);
   assert.match(view.annualMarkup(summary, { money }), /Saldo do ano<\/span><strong data-negative="false">R\$ 248\.34/);
   assert.equal(view.yearOptions(new Set([2024, 2026, 2025]), 2025), '<option value="2026" >2026</option><option value="2025" selected>2025</option><option value="2024" >2024</option>');
 });

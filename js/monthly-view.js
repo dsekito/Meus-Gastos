@@ -34,28 +34,51 @@
     return `${summary.year} · ${plural(count, "lançamento")} ${MODES[summary.status]}.${count ? "" : " Nenhum lançamento neste ano com a situação selecionada."}`;
   }
 
+  // One compact row per month: the whole row opens that month's records.
+  // Labels the eye gets from the column header are spelled out for screen
+  // readers, together with the comparison with the previous month.
   function monthsMarkup(summary, previousDecember, { money }) {
     const mode = MODES[summary.status];
     const delta = value => `${value > 0 ? "+" : value < 0 ? "−" : ""}${money(Math.abs(value))}`;
+    const hidden = text => `<span class="visually-hidden">${text}</span>`;
     const compared = comparisons(summary, previousDecember);
-    return summary.months.map((month, index) => {
+    const head = `<div class="monthly-row-head" aria-hidden="true"><span>Mês</span><span>Entradas / saídas</span><span>Saldo / acumulado</span></div>`;
+    return head + summary.months.map((month, index) => {
       const name = monthName(month.month, { month: "long" });
       const comparison = compared[index];
       const titleId = `cashFlowMonth-${month.month}`;
       const comparisonText = comparison
-        ? `<p>Comparação com ${monthName(comparison.previous.month, { month: "long", year: "numeric" })} (${comparison.previous.count ? `${comparison.previous.count} lançamentos` : "sem lançamentos"}): entradas ${delta(comparison.difference.income)}, saídas ${delta(comparison.difference.expense)}, saldo ${delta(comparison.difference.balance)}.</p>`
+        ? hidden(`. Comparação com ${monthName(comparison.previous.month, { month: "long", year: "numeric" })}: entradas ${delta(comparison.difference.income)}, saídas ${delta(comparison.difference.expense)}, saldo ${delta(comparison.difference.balance)}`)
         : "";
-      return `<article class="panel monthly-cash-flow-card" aria-labelledby="${titleId}" data-cash-flow-month="${month.month}">
-            <div class="monthly-card-heading"><h3 id="${titleId}">${name}</h3><span>${month.count ? plural(month.count, "lançamento") : "Sem lançamentos"}</span></div>
-            <dl><div><dt>Entradas</dt><dd class="monthly-income">${money(month.income)}</dd></div>
-              <div><dt>Saídas</dt><dd>${money(month.expense)}</dd></div>
-              <div class="monthly-net"><dt>Saldo do mês</dt><dd data-negative="${month.balance < 0}">${money(month.balance)}</dd></div>
-              <div><dt>Acumulado no ano</dt><dd data-negative="${month.accumulated < 0}">${money(month.accumulated)}</dd></div></dl>
-              ${comparisonText}
-            <p>${month.balance < 0 ? "Saídas acima das entradas." : month.balance > 0 ? "Entradas acima das saídas." : ""}</p>
-            <button class="secondary" type="button" data-open-cash-flow-month="${month.month}" aria-label="Ver lançamentos de ${name} de ${summary.year}, ${mode}" ${month.count ? "" : "disabled"}>Ver lançamentos</button>
+      return `<article class="monthly-cash-flow-card monthly-row" aria-labelledby="${titleId}" data-cash-flow-month="${month.month}" data-empty="${!month.count}">
+            <button type="button" data-open-cash-flow-month="${month.month}" ${month.count ? "" : "disabled"}>
+              <span class="monthly-row-name"><strong id="${titleId}">${name}</strong><small>${month.count ? plural(month.count, "lançamento") : "Sem lançamentos"}</small></span>
+              <span class="monthly-row-flow">${hidden("Entradas ")}<span class="monthly-income">+ ${money(month.income)}</span>${hidden(", saídas ")}<span>− ${money(month.expense)}</span></span>
+              <span class="monthly-row-net">${hidden(", saldo do mês ")}<strong data-negative="${month.balance < 0}">${money(month.balance)}</strong>${hidden(", acumulado no ano ")}<small data-negative="${month.accumulated < 0}">${money(month.accumulated)}</small></span>
+              ${comparisonText}${hidden(`. Ver lançamentos de ${name} de ${summary.year}, ${mode}`)}
+            </button>
           </article>`;
     }).join("");
+  }
+
+  // Twelve bars of the monthly balance around a zero line. Decorative: the
+  // rows below carry the same numbers as text.
+  function chartMarkup(summary) {
+    const width = 336, height = 96, top = 6, bottom = 18, gap = 6;
+    const max = Math.max(1, ...summary.months.map(month => Math.abs(month.balance)));
+    const hasNegative = summary.months.some(month => month.balance < 0);
+    const zero = hasNegative ? top + (height - top - bottom) / 2 : height - bottom;
+    const scale = (zero - top) / max;
+    const slot = width / 12, bar = slot - gap;
+    const bars = summary.months.map((month, index) => {
+      const x = index * slot + gap / 2;
+      const size = Math.max(month.balance ? 2 : 0, Math.abs(month.balance) * scale);
+      const y = month.balance < 0 ? zero : zero - size;
+      const label = monthName(month.month, { month: "narrow" });
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bar.toFixed(1)}" height="${size.toFixed(1)}" rx="2" data-negative="${month.balance < 0}"/>`
+        + `<text x="${(x + bar / 2).toFixed(1)}" y="${height - 4}">${label}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${width} ${height}" role="presentation" focusable="false"><line x1="0" x2="${width}" y1="${zero}" y2="${zero}"/>${bars}</svg>`;
   }
 
   function yearOptions(years, selected) {
@@ -63,5 +86,5 @@
       .map(year => `<option value="${year}" ${year === selected ? "selected" : ""}>${year}</option>`).join("");
   }
 
-  global.MGMonthlyView = { comparisons, annualMarkup, statusText, monthsMarkup, yearOptions };
+  global.MGMonthlyView = { comparisons, annualMarkup, statusText, monthsMarkup, chartMarkup, yearOptions };
 })(window);
