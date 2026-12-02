@@ -1,4 +1,4 @@
-const CACHE_NAME = "meus-gastos-v61";
+const CACHE_NAME = "meus-gastos-v62";
 const NAVIGATION_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   "./",
@@ -9,7 +9,7 @@ const APP_SHELL = [
   "./icons/app-icon-192.png",
   "./icons/app-icon-512.png",
   "./js/config.js?v=2026081001",
-  "./js/domain.js?v=2026111308",
+  "./js/domain.js?v=2026120201",
   "./js/profile-defaults.js?v=2026111307",
   "./js/entry-form-rules.js?v=2026111309",
   "./js/document-validator.js?v=2026111308",
@@ -28,7 +28,7 @@ const APP_SHELL = [
   "./js/app-update.js?v=2026111201",
   "./js/projection-view.js?v=2026111303",
   "./js/monthly-view.js?v=2026111306",
-  "./js/app.js?v=2026111319",
+  "./js/app.js?v=2026120201",
 ];
 
 self.addEventListener("install", (event) => {

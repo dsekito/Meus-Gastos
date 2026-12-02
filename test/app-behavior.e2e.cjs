@@ -322,6 +322,48 @@ const scenarios = {
     return { page, errors };
   },
 
+  async recurringEditMovesDate(browser) {
+    // Edits the second of three monthly occurrences, giving it another day of the month.
+    const editSecond = async (scope) => {
+      const { page, errors } = await open(browser, { settings: settled, entries: [] });
+      await newEntry(page, { value: 80, recurrence: 'monthly', extra: async () => {
+        await page.locator('#endMode').selectOption('after_occurrences');
+        await page.locator('#occurrenceCount').fill('3');
+      } });
+      await page.locator('#saveEntry').click();
+      await page.locator('#entryDialog').waitFor({ state: 'hidden' });
+      const [first, second, third] = (await stored(page)).entries.map(e => e.date).sort();
+      await page.locator('#nextMonth').click();
+      await card(page, 'ALUGUEL').first().locator('[data-open-entry]').click();
+      assert.equal(await page.locator('#date').inputValue(), second);
+      const day = second.slice(8) === '10' ? '11' : '10';
+      await page.locator('#date').fill(`${second.slice(0, 8)}${day}`);
+      await page.locator('#editScope').selectOption(scope);
+      await page.locator('#saveEntry').click();
+      await page.locator('#entryDialog').waitFor({ state: 'hidden' });
+      const dates = (await stored(page)).entries.filter(e => !e.excluded_from_series).map(e => e.date).sort();
+      return { page, errors, day, first, second, third, dates };
+    };
+    const moved = date => `${date.slice(0, 8)}`;
+
+    let run = await editSecond('this');
+    assert.deepEqual(run.dates, [run.first, `${moved(run.second)}${run.day}`, run.third], 'only this occurrence moves');
+    await run.page.close();
+    assert.deepEqual(run.errors, []);
+
+    run = await editSecond('future');
+    assert.deepEqual(run.dates, [run.first, `${moved(run.second)}${run.day}`, `${moved(run.third)}${run.day}`],
+      'this and the next move, and the series keeps three occurrences');
+    await run.page.close();
+    assert.deepEqual(run.errors, []);
+
+    run = await editSecond('all');
+    assert.equal(run.dates.length, 3, 'the whole series keeps three occurrences');
+    assert.ok(run.dates.includes(`${moved(run.second)}${run.day}`), 'the edited occurrence lands on the new date');
+    assert.ok(!run.dates.includes(run.second), 'the old date is gone');
+    return { page: run.page, errors: run.errors };
+  },
+
   async guidanceWarnsOnlyWhenBalanceRunsOut(browser) {
     const later = new Date(); later.setDate(1); later.setMonth(later.getMonth() + 3);
     const laterMonth = iso(later).slice(0, 7);
