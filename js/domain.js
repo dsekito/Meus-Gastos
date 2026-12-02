@@ -23,6 +23,15 @@
     return utcDate(year, month - 1, day + days).toISOString().slice(0, 10);
   }
 
+  // Calendar days from `fromDate` to `toDate`; negative when `toDate` is earlier.
+  function daysBetween(fromDate, toDate) {
+    const [fromYear, fromMonth, fromDay] = dateParts(fromDate);
+    const [toYear, toMonth, toDay] = dateParts(toDate);
+    return Math.round(
+      (utcDate(toYear, toMonth - 1, toDay) - utcDate(fromYear, fromMonth - 1, fromDay)) / 86400000,
+    );
+  }
+
   function addMonthsClamped(date, months) {
     const [year, month, day] = dateParts(date);
     const target = utcDate(year, month - 1 + months, 1);
@@ -121,6 +130,21 @@
       });
     }
     return occurrences;
+  }
+
+  // Start date of a whole-series edit in which one occurrence was moved from
+  // `fromDate` to `toDate`: the whole series moves by the same number of days.
+  function shiftedSeriesStart(startDate, fromDate, toDate) {
+    return addDays(startDate, daysBetween(fromDate, toDate));
+  }
+
+  // How many occurrences a fixed-count series still has from `cutDate` on,
+  // when the person asked for `total` occurrences in all. Never less than one.
+  function remainingOccurrenceCount(series, cutDate, total) {
+    const before = series.start_date < cutDate
+      ? generateRecurringOccurrences(series, series.start_date, addDays(cutDate, -1)).length
+      : 0;
+    return Math.max(1, (Number(total) || 1) - before);
   }
 
   // Matches "a receber" in any case and spacing. A plain regex, because
@@ -527,10 +551,13 @@
     monthlyCashFlow,
     todayISO,
     addDays,
+    daysBetween,
     addMonthsClamped,
     creditCardDueDate,
     adjustBusinessDay,
     generateRecurringOccurrences,
+    shiftedSeriesStart,
+    remainingOccurrenceCount,
     dailyEntryTotals,
     dailyEntryNet,
     dailyPendingNet,

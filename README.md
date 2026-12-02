@@ -198,6 +198,13 @@ base, à esquerda. Tocar em qualquer ponto do registro (ou focar e apertar Enter
 abre a edição; **Excluir** fica no rodapé do formulário de edição e, para
 recorrências, pergunta se exclui só esta, esta e as próximas ou toda a série.
 
+Ao editar uma ocorrência recorrente, uma data nova vale conforme o alcance
+escolhido: **Somente nesta ocorrência** move só ela, que vira exceção da série;
+**Nesta e nas próximas** passa a repetir a partir da data nova; **Em toda a
+série** desloca todas as ocorrências pelo mesmo número de dias. Numa série que
+termina após um número de ocorrências, esse número é o total da série: dividir
+em "Nesta e nas próximas" mantém o total, sem criar ocorrências a mais.
+
 A lista de **Registros** abre mostrando só o que está **a pagar ou a receber**;
 o resumo do botão de filtros diz isso. **Limpar filtros** volta a esse padrão, e
 "Todos os status" mostra também os pagos e recebidos. Quando os filtros escondem

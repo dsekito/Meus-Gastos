@@ -2842,6 +2842,12 @@ const profileDefaults = window.MGProfileDefaults;
           state.recurrenceDirty = true;
 
           const nextSeries = recurrenceSeriesFromForm(generateId(), dateInput.value);
+          if (nextSeries.end_mode === "after_occurrences") {
+            // The form shows the series' total; the new part only keeps what is left of it.
+            nextSeries.occurrence_count = domain.remainingOccurrenceCount(
+              original, cutDate, nextSeries.occurrence_count,
+            );
+          }
           nextSeries.updated_at = new Date().toISOString();
           state.recurrenceSeries.push(nextSeries);
           state.recurrenceDirty = true;
@@ -2852,10 +2858,12 @@ const profileDefaults = window.MGProfileDefaults;
           return "future";
         }
 
+        // A new date on the edited occurrence moves the whole series by the same days.
+        const startDate = domain.shiftedSeriesStart(original.start_date, entry.date, dateInput.value);
         const updated = domain.withCreditCard({
           ...original,
-          ...recurrenceSeriesFromForm(original.id, original.start_date),
-          start_date: original.start_date,
+          ...recurrenceSeriesFromForm(original.id, startDate),
+          start_date: startDate,
         }, creditCards.selectedCardId());
         updated.updated_at = new Date().toISOString();
         const index = state.recurrenceSeries.findIndex((series) => series.id === original.id);
