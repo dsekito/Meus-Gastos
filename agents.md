@@ -66,7 +66,14 @@ acessibilidade > desempenho > estética.**
 ## 4. Acessibilidade (WCAG 2.2 nível AA)
 
 1. Áreas de toque de **no mínimo 48×48 px** (Material) e 44×44 pt (Apple HIG), com
-   pelo menos 8 px entre alvos adjacentes.
+   pelo menos 8 px entre alvos adjacentes. A regra vale para a **área de toque**,
+   não para o tamanho visual: o próprio elemento (`button`, `summary`, campo) mede
+   48×48 px na caixa (`getBoundingClientRect`), mas o que aparece pode ser menor —
+   ícone de 20–24 px, texto ou chip compacto, com o restante em `padding`
+   transparente, sem borda nem fundo. Prefira isso a botões visualmente grandes
+   com contorno. Não use pseudoelementos (`::before`/`::after`) para ampliar a área:
+   os testes medem a caixa do elemento. O espaço de 8 px entre alvos conta a partir
+   das áreas de toque, não do desenho.
 2. Contraste mínimo de **4,5:1** para texto e **3:1** para ícones, bordas de campo e
    estados de foco.
 3. Corpo de texto com **16 px** ou mais; layout funcional com zoom de 200% e fonte
